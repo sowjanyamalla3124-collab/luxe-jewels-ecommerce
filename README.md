@@ -1,4 +1,4 @@
-# LuxeJewels - Premium Imitation Jewellery E-Commerce
+# Tamilnadu Jewellers - Premium Imitation Jewellery E-Commerce
 
 ## Implemented Features (Next Phases Complete)
 

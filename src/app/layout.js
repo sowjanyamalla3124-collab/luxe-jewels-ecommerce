@@ -1,22 +1,43 @@
 import './globals.css'
-import { Inter } from 'next/font/google'
+import { Inter, Playfair_Display } from 'next/font/google'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
+import { Providers } from '@/components/providers'
+import { getTopCategories } from '@/lib/products'
 
-const inter = Inter({ subsets: ['latin'] })
+export const dynamic = 'force-dynamic'
+
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  variable: '--font-playfair',
+  weight: ['400', '500', '600'],
+})
 
 export const metadata = {
-  title: 'LuxeJewels - Premium Imitation Jewellery',
-  description: 'Discover elegant imitation jewellery that looks as precious as the real thing.',
+  title: {
+    default: 'Tamilnadu Jewellers — Premium Imitation Jewellery',
+    template: '%s · Tamilnadu Jewellers',
+  },
+  description: 'Gold-tone imitation jewellery with the finish of pieces you keep.',
 }
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  let categories = []
+  try {
+    categories = await getTopCategories(8)
+  } catch (error) {
+    console.error(error)
+  }
+
   return (
-    <html lang="en">
+    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
       <body className={`${inter.className} bg-ivory text-charcoal antialiased`}>
-        <Header />
-        <main className="min-h-screen">{children}</main>
-        <Footer />
+        <Providers>
+          <Header categories={categories} />
+          <main>{children}</main>
+          <Footer categories={categories} />
+        </Providers>
       </body>
     </html>
   )

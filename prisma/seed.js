@@ -4,6 +4,35 @@ const path = require('path')
 
 const prisma = new PrismaClient()
 
+function slugify(value) {
+  const base = String(value)
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  return base || 'category'
+}
+
+function loadCategories(catPath, products) {
+  if (fs.existsSync(catPath)) {
+    const raw = fs.readFileSync(catPath, 'utf8').trim()
+    if (raw.startsWith('[')) return JSON.parse(raw)
+  }
+
+  const used = new Set()
+  const names = [...new Set(products.map((product) => product.category).filter(Boolean))]
+  return names.map((name) => {
+    let slug = slugify(name)
+    let n = 2
+    while (used.has(slug)) {
+      slug = `${slugify(name)}-${n}`
+      n += 1
+    }
+    used.add(slug)
+    return { name, slug }
+  })
+}
+
 async function main() {
   console.log('Starting seed...')
 
@@ -15,8 +44,8 @@ async function main() {
     process.exit(1)
   }
 
-  const categories = JSON.parse(fs.readFileSync(catPath, 'utf8'))
   const products = JSON.parse(fs.readFileSync(prodPath, 'utf8'))
+  const categories = loadCategories(catPath, products)
 
   console.log(`Seeding ${categories.length} categories...`)
   const categoryMap = {}
@@ -31,7 +60,7 @@ async function main() {
   }
 
   console.log(`Seeding ${products.length} products in batches...`)
-  const batchSize = 50
+  const batchSize = 250
   let done = 0
 
   for (let i = 0; i < products.length; i += batchSize) {

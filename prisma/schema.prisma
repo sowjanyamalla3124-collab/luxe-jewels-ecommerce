@@ -12,7 +12,7 @@ model User {
   email         String    @unique
   password      String?
   name          String?
-  phone         String?
+  phone         String?   @unique
   role          Role      @default(CUSTOMER)
   googleId      String?   @unique
   createdAt     DateTime  @default(now())

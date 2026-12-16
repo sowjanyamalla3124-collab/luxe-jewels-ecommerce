@@ -1,5 +1,6 @@
 import './globals.css'
 import { Inter, Playfair_Display } from 'next/font/google'
+import ArchPetals from '@/components/home/ArchPetals'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import { Providers } from '@/components/providers'
@@ -12,6 +13,7 @@ const playfair = Playfair_Display({
   subsets: ['latin'],
   variable: '--font-playfair',
   weight: ['400', '500', '600'],
+  style: ['normal', 'italic'],
 })
 
 export const metadata = {
@@ -33,9 +35,10 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
       <body className={`${inter.className} bg-ivory text-charcoal antialiased`}>
+        <ArchPetals fixed />
         <Providers>
           <Header categories={categories} />
-          <main>{children}</main>
+          <main className="relative z-10">{children}</main>
           <Footer categories={categories} />
         </Providers>
       </body>

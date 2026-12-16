@@ -12,7 +12,7 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Enter the 6-digit code' }, { status: 400 })
     }
 
-    const result = checkCode(phone, code)
+    const result = await checkCode(phone, code)
     if (result === 'expired') {
       return NextResponse.json({ error: 'That code has expired. Request a new one.' }, { status: 400 })
     }

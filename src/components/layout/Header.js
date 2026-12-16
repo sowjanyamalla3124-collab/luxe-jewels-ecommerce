@@ -6,14 +6,16 @@ import { Heart, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useCart, useWishlist } from '@/components/providers'
 
+const PHONE = '+91 98765 43210'
+
 export default function Header({ categories = [] }) {
   const router = useRouter()
   const { count } = useCart()
   const wishlist = useWishlist()
   const [menuOpen, setMenuOpen] = useState(false)
-  const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
+  const navCategories = categories.slice(0, 4)
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : ''
@@ -24,7 +26,7 @@ export default function Header({ categories = [] }) {
 
   useEffect(() => {
     const term = query.trim()
-    if (!searchOpen || term.length < 2) {
+    if (term.length < 2) {
       setResults([])
       return
     }
@@ -35,124 +37,152 @@ export default function Header({ categories = [] }) {
         .catch(() => setResults([]))
     }, 200)
     return () => clearTimeout(handle)
-  }, [query, searchOpen])
+  }, [query])
 
   function submitSearch(event) {
     event.preventDefault()
     const term = query.trim()
-    setSearchOpen(false)
     setMenuOpen(false)
+    setQuery('')
+    setResults([])
     router.push(term ? `/products?q=${encodeURIComponent(term)}` : '/products')
   }
 
   return (
     <div className="sticky top-0 z-50">
-      <div className="bg-charcoal px-4 py-2 text-center text-[10px] uppercase tracking-[0.28em] text-ivory/90">
-        Free shipping above ₹2,999
+      <div className="bg-forest text-ivory">
+        <div className="mx-auto flex h-9 max-w-[100rem] items-center justify-between gap-4 px-4 text-[10px] uppercase tracking-[0.12em] sm:px-6 lg:tracking-[0.18em]">
+          <a href="tel:+919876543210" className="hidden shrink-0 hover:text-gold-bright lg:inline">{PHONE}</a>
+          <p className="min-w-0 flex-1 truncate text-center text-ivory/90">Free shipping above ₹2,999</p>
+          <p className="hidden shrink-0 text-ivory/80 lg:inline">Seven-day returns</p>
+        </div>
       </div>
-      <header className="border-b border-charcoal/10 bg-ivory/90 backdrop-blur-md">
-        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-5">
-          <button
-            type="button"
-            className="p-2 md:hidden"
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
 
-          <Link href="/" className="flex flex-col leading-none" onClick={() => setMenuOpen(false)}>
-            <span className="font-serif text-lg leading-tight tracking-wide sm:text-2xl">Tamilnadu Jewellers</span>
-            <span className="text-[10px] uppercase tracking-[0.34em] text-gold">Atelier</span>
-          </Link>
-
-          <nav className="hidden items-center gap-8 text-sm md:flex">
-            <Link href="/products" className="transition hover:text-gold">Shop</Link>
-            <Link href="/collections" className="transition hover:text-gold">Collections</Link>
-            <Link href="/about" className="transition hover:text-gold">About</Link>
-          </nav>
-
-          <div className="flex items-center gap-1">
+      <header className="border-b border-charcoal/10 bg-ivory">
+        <div className="mx-auto grid h-[72px] max-w-[100rem] grid-cols-[auto_1fr_auto] items-center gap-2 px-3 sm:px-6 lg:h-[84px] lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
+          <div className="flex min-w-0 items-center gap-2">
             <button
               type="button"
-              className="p-2 transition hover:text-gold"
-              aria-label="Search"
-              onClick={() => setSearchOpen((open) => !open)}
+              className="p-2 lg:hidden"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              onClick={() => setMenuOpen((open) => !open)}
             >
-              <Search size={18} />
+              {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
+            <form onSubmit={submitSearch} className="relative hidden w-full max-w-[220px] lg:block xl:max-w-sm">
+              <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-mute" />
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search earrings, bangles, rings…"
+                className="w-full rounded-full border border-charcoal/15 bg-paper py-2.5 pl-10 pr-4 text-sm outline-none placeholder:text-mute focus:border-gold"
+              />
+              {query.trim().length >= 2 && (
+                <ul className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 overflow-hidden rounded-lg border border-charcoal/10 bg-paper shadow-lg">
+                  {results.length === 0 && <li className="px-4 py-3 text-sm text-mute">No pieces match that name.</li>}
+                  {results.map((product) => (
+                    <li key={product.id}>
+                      <Link
+                        href={`/products/${product.slug}`}
+                        className="flex items-center justify-between px-4 py-3 text-sm hover:bg-ivory"
+                        onClick={() => {
+                          setQuery('')
+                          setResults([])
+                        }}
+                      >
+                        <span className="line-clamp-1">{product.name}</span>
+                        <span className="ml-3 shrink-0 text-xs text-mute">{product.sku}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </form>
+          </div>
+
+          <Link href="/" className="min-w-0 justify-self-center text-center leading-none" onClick={() => setMenuOpen(false)}>
+            <span className="block whitespace-nowrap font-serif text-[13px] tracking-[0.02em] sm:text-lg lg:text-[22px] lg:tracking-[0.12em]">Tamilnadu Jewellers</span>
+            <span className="mt-1.5 hidden text-[9px] uppercase tracking-[0.34em] text-gold lg:block">Imitation jewellery</span>
+          </Link>
+
+          <div className="flex items-center justify-end gap-0.5">
+            <Link href="/account" className="p-2 transition hover:text-gold" aria-label="Account">
+              <User size={18} strokeWidth={1.5} />
+            </Link>
             <Link href="/wishlist" className="relative p-2 transition hover:text-gold" aria-label="Wishlist">
-              <Heart size={18} />
+              <Heart size={18} strokeWidth={1.5} />
               {wishlist.ids.length > 0 && (
-                <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] text-ivory">
+                <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-forest px-1 text-[10px] text-ivory">
                   {wishlist.ids.length}
                 </span>
               )}
             </Link>
             <Link href="/cart" className="relative p-2 transition hover:text-gold" aria-label="Bag">
-              <ShoppingBag size={18} />
+              <ShoppingBag size={18} strokeWidth={1.5} />
               {count > 0 && (
-                <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] text-ivory">
+                <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-forest px-1 text-[10px] text-ivory">
                   {count}
                 </span>
               )}
             </Link>
-            <Link href="/account" className="hidden p-2 transition hover:text-gold sm:block" aria-label="Account">
-              <User size={18} />
-            </Link>
           </div>
         </div>
 
-        {searchOpen && (
-          <div className="border-t border-charcoal/10 bg-paper">
-            <form onSubmit={submitSearch} className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-4">
-              <Search size={16} className="text-mute" />
-              <input
-                autoFocus
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search earrings, pearls, rings"
-                className="w-full bg-transparent text-sm outline-none placeholder:text-mute"
-              />
-              <button type="submit" className="text-xs uppercase tracking-[0.18em] text-gold">
-                Search
-              </button>
-            </form>
-            {query.trim() && (
-              <ul className="mx-auto max-w-7xl px-5 pb-4">
-                {results.length === 0 && <li className="py-2 text-sm text-mute">No pieces match that name.</li>}
-                {results.map((product) => (
-                  <li key={product.id}>
-                    <Link
-                      href={`/products/${product.slug}`}
-                      className="flex items-center justify-between border-t border-charcoal/10 py-3 text-sm hover:text-gold"
-                      onClick={() => setSearchOpen(false)}
-                    >
-                      <span>{product.name}</span>
-                      <span className="text-mute">{product.sku}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
+        <nav className="hidden border-t border-charcoal/10 lg:block">
+          <div className="mx-auto flex max-w-[100rem] flex-wrap items-center justify-center gap-x-5 gap-y-2 px-6 py-3 text-[11px] uppercase tracking-[0.14em] xl:gap-x-8 xl:tracking-[0.18em]">
+            <Link href="/products" className="transition hover:text-gold">Shop</Link>
+            {navCategories.map((category) => (
+              <Link key={category.slug} href={`/products?category=${category.slug}`} className="transition hover:text-gold">
+                {category.name}
+              </Link>
+            ))}
+            <Link href="/collections" className="transition hover:text-gold">Collections</Link>
+            <Link href="/stores" className="transition hover:text-gold">Stores</Link>
+            <Link href="/about" className="transition hover:text-gold">Our story</Link>
           </div>
-        )}
+        </nav>
       </header>
 
       {menuOpen && (
-        <div className="fixed inset-x-0 bottom-0 top-[104px] z-40 overflow-y-auto bg-ivory px-6 py-8 md:hidden">
-          <nav className="flex flex-col gap-5 font-serif text-3xl">
+        <div className="absolute inset-x-0 top-full z-40 h-[calc(100svh-6.75rem)] overflow-y-auto border-b border-charcoal/10 bg-ivory px-5 py-6 sm:px-6 lg:hidden">
+          <form onSubmit={submitSearch} className="relative">
+            <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-mute" />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search the catalogue"
+              className="w-full rounded-full border border-charcoal/15 bg-paper py-3 pl-10 pr-4 text-sm outline-none"
+            />
+          </form>
+          {query.trim().length >= 2 && (
+            <ul className="mt-3 border-t border-charcoal/10">
+              {results.length === 0 && <li className="py-3 text-sm text-mute">No pieces match that name.</li>}
+              {results.map((product) => (
+                <li key={product.id}>
+                  <Link
+                    href={`/products/${product.slug}`}
+                    className="block border-b border-charcoal/10 py-3 text-sm"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {product.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          <nav className="mt-6 flex flex-col gap-4 text-[13px] uppercase tracking-[0.16em]">
             <Link href="/products" onClick={() => setMenuOpen(false)}>Shop</Link>
             <Link href="/collections" onClick={() => setMenuOpen(false)}>Collections</Link>
-            <Link href="/about" onClick={() => setMenuOpen(false)}>About</Link>
+            <Link href="/stores" onClick={() => setMenuOpen(false)}>Stores</Link>
+            <Link href="/about" onClick={() => setMenuOpen(false)}>Our story</Link>
             <Link href="/account" onClick={() => setMenuOpen(false)}>Account</Link>
           </nav>
-          <div className="mt-10 grid grid-cols-2 gap-3 text-sm">
+          <div className="mt-6 grid grid-cols-2 gap-2 text-sm">
             {categories.map((category) => (
               <Link
                 key={category.slug}
                 href={`/products?category=${category.slug}`}
-                className="border border-charcoal/10 px-4 py-3"
+                className="rounded-full border border-charcoal/10 px-4 py-3"
                 onClick={() => setMenuOpen(false)}
               >
                 {category.name}

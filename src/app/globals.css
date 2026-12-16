@@ -2,12 +2,14 @@
 @source "..";
 
 @theme {
-  --color-ivory: #f3eee6;
-  --color-paper: #faf7f2;
-  --color-champagne: #e7d5b8;
-  --color-gold: #8f6b3e;
+  --color-ivory: #f7f3ec;
+  --color-paper: #fbf8f3;
+  --color-champagne: #efe4d2;
+  --color-gold: #9a7840;
   --color-gold-bright: #c4a36a;
-  --color-charcoal: #1e1915;
+  --color-forest: #1b2820;
+  --color-espresso: #14110e;
+  --color-charcoal: #1c1915;
   --color-ink: #3c342c;
   --color-mute: #74695e;
   --font-serif: var(--font-playfair), "Times New Roman", serif;
@@ -39,5 +41,93 @@
   ::selection {
     background: #e7d5b8;
     color: #1e1915;
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  animation: marquee 36s linear infinite;
+}
+
+.arch-petals,
+.site-petals {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.site-petals {
+  position: fixed;
+}
+
+.petal-track {
+  position: absolute;
+  top: 0;
+  width: var(--size);
+  height: 100%;
+  pointer-events: none;
+  animation: petal-drift var(--duration) linear infinite;
+  animation-delay: var(--delay);
+}
+
+.petal {
+  display: block;
+  width: 100%;
+  height: auto;
+  opacity: var(--alpha);
+  transform-origin: 50% 30%;
+  animation: petal-sway var(--sway-time) ease-in-out infinite alternate;
+}
+
+@keyframes petal-drift {
+  0% {
+    transform: translate3d(0, -12%, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  48% {
+    transform: translate3d(var(--drift), 46%, 0);
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(calc(var(--drift) * -0.4), 112%, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes petal-sway {
+  from {
+    transform: rotate(var(--rot)) translate3d(0, 0, 0);
+  }
+  to {
+    transform: rotate(var(--rot-end)) translate3d(var(--sway), 0, 0);
+  }
+}
+
+@media (max-width: 640px) {
+  .petal-track {
+    width: calc(var(--size) * 0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petal-track,
+  .petal {
+    animation: none;
+    opacity: 0;
   }
 }

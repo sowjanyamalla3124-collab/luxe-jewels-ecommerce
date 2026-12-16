@@ -1,7 +1,12 @@
 'use client'
 
+import { Suspense } from 'react'
 import PhoneAuth from '@/components/auth/PhoneAuth'
 
 export default function LoginPage() {
-  return <PhoneAuth mode="login" />
+  return (
+    <Suspense>
+      <PhoneAuth mode="login" />
+    </Suspense>
+  )
 }

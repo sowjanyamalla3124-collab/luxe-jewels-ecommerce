@@ -41,23 +41,23 @@ export default async function ProductsPage({ searchParams }) {
   const end = Math.min(catalog.page * catalog.pageSize, catalog.total)
 
   return (
-    <div className="mx-auto max-w-7xl px-5 py-12">
+    <div className="mx-auto max-w-[100rem] px-4 py-12 sm:px-6 md:py-16">
       <p className="text-[11px] uppercase tracking-[0.28em] text-gold">The shop</p>
-      <h1 className="mt-3 font-serif text-4xl md:text-5xl">
+      <h1 className="mt-3 font-serif text-4xl md:text-6xl">
         {active ? active.name : q ? `Search “${q}”` : 'All jewellery'}
       </h1>
       <p className="mt-3 text-sm text-mute">
         {failed ? 'The catalogue could not be read.' : `${catalog.total.toLocaleString('en-IN')} pieces in the catalogue`}
       </p>
 
-      <form action="/products" className="mt-8 flex flex-wrap items-center gap-3">
+      <form action="/products" className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.5fr)_minmax(14rem,1fr)_13rem_auto] lg:items-center">
         <input
           name="q"
           defaultValue={q}
           placeholder="Name or SKU"
-          className="min-w-52 flex-1 border border-charcoal/15 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+          className="w-full min-w-0 rounded-full border border-charcoal/15 bg-transparent px-5 py-2.5 text-sm outline-none focus:border-gold sm:col-span-2 lg:col-span-1"
         />
-        <select name="category" defaultValue={category} className="border border-charcoal/15 bg-ivory px-3 py-2.5 text-sm outline-none">
+        <select name="category" defaultValue={category} className="w-full min-w-0 rounded-full border border-charcoal/15 bg-ivory px-5 py-2.5 text-sm outline-none sm:col-span-2 lg:col-span-1">
           <option value="">All categories</option>
           {categories.map((item) => (
             <option key={item.slug} value={item.slug}>
@@ -65,12 +65,12 @@ export default async function ProductsPage({ searchParams }) {
             </option>
           ))}
         </select>
-        <select name="sort" defaultValue={sort} className="border border-charcoal/15 bg-ivory px-3 py-2.5 text-sm outline-none">
+        <select name="sort" defaultValue={sort} className="w-full min-w-0 rounded-full border border-charcoal/15 bg-ivory px-5 py-2.5 text-sm outline-none">
           <option value="name">Name</option>
           <option value="price-asc">Price, low to high</option>
           <option value="price-desc">Price, high to low</option>
         </select>
-        <button type="submit" className="bg-charcoal px-5 py-2.5 text-xs uppercase tracking-[0.16em] text-ivory">
+        <button type="submit" className="rounded-full bg-gold-bright px-6 py-2.5 text-xs uppercase tracking-[0.16em] text-charcoal sm:col-span-2 lg:col-span-1">
           Show
         </button>
       </form>
@@ -85,7 +85,7 @@ export default async function ProductsPage({ searchParams }) {
           <p className="mt-8 text-sm text-mute">
             Showing {start.toLocaleString('en-IN')}–{end.toLocaleString('en-IN')}
           </p>
-          <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 xl:gap-x-6">
             {catalog.products.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

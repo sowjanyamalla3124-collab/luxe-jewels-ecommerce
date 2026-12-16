@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { deliverCode, findByPhone, issueCode, normalizePhone } from '@/lib/otp'
+import { deliverCode, findByPhone, issueCode, normalizePhone, rememberDelivery } from '@/lib/otp'
 
 export async function POST(request) {
   try {
@@ -22,7 +22,7 @@ export async function POST(request) {
       return NextResponse.json({ error: 'No account for this number. Create one first.' }, { status: 400 })
     }
 
-    const issued = issueCode(phone)
+    const issued = await issueCode(phone)
     if (issued.retryAfter) {
       return NextResponse.json(
         { error: `Wait ${issued.retryAfter}s before requesting another code` },
@@ -32,11 +32,13 @@ export async function POST(request) {
 
     const delivery = await deliverCode(phone, issued.code)
     if (!delivery.delivered && process.env.NODE_ENV === 'production') {
-      return NextResponse.json({ error: 'SMS is not configured' }, { status: 503 })
+      return NextResponse.json({ error: 'WhatsApp messaging is not configured' }, { status: 503 })
     }
+    if (delivery.delivered) await rememberDelivery(phone, delivery)
     return NextResponse.json({
       sent: true,
       phone,
+      channel: delivery.channel,
       previewCode: delivery.delivered ? undefined : issued.code,
     })
   } catch {

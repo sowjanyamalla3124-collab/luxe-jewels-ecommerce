@@ -99,6 +99,7 @@ export function Providers({ children }) {
   const auth = useMemo(
     () => ({
       user: session?.user || null,
+      token: session?.token || null,
       ready: authReady,
       signIn(next) {
         setSession({ token: next.token, user: next.user })

@@ -14,7 +14,7 @@ export default function Purchase({ product }) {
       <p className="text-sm text-mute">SKU {product.sku}</p>
       <div className="mt-4 flex gap-3">
         {qty > 0 ? (
-          <div className="flex flex-1 items-center justify-between bg-charcoal text-ivory">
+          <div className="flex flex-1 items-center justify-between rounded-full bg-charcoal text-ivory">
             <button type="button" aria-label="Decrease quantity" onClick={() => cart.setQty(product.id, qty - 1)} className="px-6 py-4 text-lg leading-none">−</button>
             <span className="text-sm tabular-nums">{qty}</span>
             <button type="button" aria-label="Increase quantity" onClick={() => cart.setQty(product.id, qty + 1)} className="px-6 py-4 text-lg leading-none">+</button>
@@ -23,7 +23,7 @@ export default function Purchase({ product }) {
           <button
             type="button"
             onClick={() => cart.addItem(product, 1)}
-            className="flex-1 bg-charcoal py-4 text-sm uppercase tracking-[0.16em] text-ivory transition hover:bg-gold"
+            className="flex-1 rounded-full bg-gold-bright py-4 text-sm uppercase tracking-[0.16em] text-charcoal transition hover:bg-gold hover:text-ivory"
           >
             Add to bag
           </button>
@@ -32,7 +32,7 @@ export default function Purchase({ product }) {
           type="button"
           aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
           onClick={() => wishlist.toggle(product.id)}
-          className={`border px-5 ${saved ? 'border-gold text-gold' : 'border-charcoal/20'}`}
+          className={`rounded-full border px-5 ${saved ? 'border-gold text-gold' : 'border-charcoal/20'}`}
         >
           <Heart size={18} fill={saved ? 'currentColor' : 'none'} />
         </button>
